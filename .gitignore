@@ -1,0 +1,20 @@
+# Secrets and local data: never commit
+.env
+config.yaml
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

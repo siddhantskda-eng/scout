@@ -1,0 +1,68 @@
+[project]
+name = "scout"
+version = "0.1.0"
+description = "Find seed-to-Series B startups with a buying signal, identify founders and draft cited outreach for review."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.13",
+    "dnspython>=2.6",
+    "feedparser>=6.0",
+    "httpx>=0.27",
+    "openai>=1.60",
+    "pandas>=2.2",
+    "playwright>=1.45",
+    "protego>=0.7.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+    "rapidfuzz>=3.9",
+    "selectolax>=0.3.21",
+    "sqlmodel>=0.0.21",
+    "streamlit>=1.40",
+    "structlog>=24.1",
+    "tldextract>=5.1",
+    "trafilatura>=1.12",
+    "typer>=0.12",
+]
+
+[project.scripts]
+scout = "scout.cli:app"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.10",
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",
+    "ruff>=0.5",
+    "pandas-stubs>=2.2",
+    "types-PyYAML>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scout"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = ["live: hits real network or APIs (opt-in with -m live)"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+exclude = ["src/scout/db/migrations/"]

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Startup News</title>
+<item><title>Singapore's Acme Pay raises $3M seed round</title>
+<link>https://news.example/acme-pay-seed</link><pubDate>Mon, 30 Nov 2026 08:00:00 GMT</pubDate>
+<description><![CDATA[<p>Singapore-based Acme Pay has raised US$3 million in a seed round led by Example Ventures.</p>]]></description></item>
+<item><title>Dubai's Dune Labs closes Series C</title>
+<link>https://news.example/dune-series-c</link><pubDate>Tue, 01 Dec 2026 08:00:00 GMT</pubDate>
+<description><![CDATA[<p>Dune Labs raised $80M in a Series C.</p>]]></description></item>
+<item><title>Riyadh's Sand Co raises seed funding</title>
+<link>https://news.example/sand-seed</link><pubDate>Tue, 01 Dec 2026 08:00:00 GMT</pubDate>
+<description><![CDATA[<p>Riyadh-based Sand Co raised SAR 5M.</p>]]></description></item>
+<item><title>Five tips for founders</title>
+<link>https://news.example/tips</link><pubDate>Tue, 01 Dec 2026 08:00:00 GMT</pubDate>
+<description><![CDATA[<p>Hiring advice.</p>]]></description></item>
+<item><title>Old news: Acme Pay raises pre-seed</title>
+<link>https://news.example/old</link><pubDate>Mon, 01 Jan 2024 08:00:00 GMT</pubDate>
+<description>Old.</description></item>
+</channel></rss>

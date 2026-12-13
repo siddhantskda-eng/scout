@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scout outreach tool</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#3A4FD6;text-decoration:none}a:hover{color:#2536A8;text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+textarea,select,input{font-family:inherit}
+th{position:sticky;top:0;background:#F1F3F6;text-align:left;font-weight:600;font-size:12px;color:#4A5160;padding:10px 12px;border-bottom:1px solid #E2E5EA;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #ECEEF1;font-size:13px;vertical-align:top;color:#1B1F27}
+tr.row:hover td{background:#F7F8FC}
+</style>
+</helmet>
+<div style="font-family:Inter,system-ui,sans-serif;color:#1B1F27;min-height:100vh;display:flex;flex-wrap:wrap">
+
+<nav style="flex:1 1 200px;max-width:220px;background:#111827;color:#E5E7EB;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px 20px">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8B9BFF" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<div><div style="font-weight:700;font-size:18px;color:#FFFFFF">Scout</div><div style="font-size:11px;color:#9CA3AF">Startup outreach</div></div>
+</div>
+<button onClick="{{goRun}}" style="{{navRun}}">Run</button>
+<button onClick="{{goResults}}" style="{{navResults}}">Results</button>
+<button onClick="{{goOffer}}" style="{{navOffer}}">Offer</button>
+<div style="margin-top:auto;font-size:11px;color:#9CA3AF;padding:8px;line-height:1.5">Sample data only. Companies and people shown are fictional.</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box">
+
+<sc-if value="{{isRun}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin:0 0 4px;font-size:24px">Run a search</h1>
+<p style="margin:0 0 24px;color:#5B6270;font-size:14px">Pick what to look for, then press Run. Nothing runs on a schedule.</p>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px">
+<div style="background:#FFFFFF;border:1px solid #E2E5EA;border-radius:10px;padding:16px">
+<div style="font-weight:600;font-size:13px;margin-bottom:10px">Markets</div>
+<label style="display:flex;gap:8px;font-size:14px;margin-bottom:6px"><input type="checkbox" checked="{{sg}}" onChange="{{toggleSg}}"> Singapore</label>
+<label style="display:flex;gap:8px;font-size:14px"><input type="checkbox" checked="{{ae}}" onChange="{{toggleAe}}"> UAE (Dubai, Abu Dhabi)</label>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E2E5EA;border-radius:10px;padding:16px">
+<div style="font-weight:600;font-size:13px;margin-bottom:10px">Signals</div>
+<label style="display:flex;gap:8px;font-size:14px;margin-bottom:6px"><input type="checkbox" checked="{{fund}}" onChange="{{toggleFund}}"> Raised funds</label>
+<label style="display:flex;gap:8px;font-size:14px"><input type="checkbox" checked="{{hire}}" onChange="{{toggleHire}}"> Hiring PM roles</label>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E2E5EA;border-radius:10px;padding:16px">
+<label for="lookback" style="display:block;font-weight:600;font-size:13px;margin-bottom:10px">Funded within</label>
+<select id="lookback" style="width:100%;padding:8px;border:1px solid #CDD2DA;border-radius:6px;font-size:14px"><option>12 months</option><option>6 months</option><option>3 months</option></select>
+<div style="font-size:12px;color:#5B6270;margin-top:8px">Stages: pre-seed to Series B</div>
+</div>
+</div>
+<button onClick="{{run}}" style="margin-top:20px;background:#3A4FD6;color:#FFFFFF;border:0;border-radius:8px;padding:12px 28px;font-size:15px;font-weight:600;min-height:44px">{{runLabel}}</button>
+<div style="margin-top:28px;max-width:900px;background:#FFFFFF;border:1px solid #E2E5EA;border-radius:10px;padding:16px 20px">
+<div style="font-weight:600;font-size:14px;margin-bottom:12px">Pipeline stages</div>
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #F0F1F4;font-size:14px">
+<span style="{{s.dot}}"></span>
+<span style="flex:1"><b style="font-weight:600">{{s.name}}</b> <span style="color:#5B6270">{{s.desc}}</span></span>
+<span style="color:#5B6270;font-size:13px">{{s.result}}</span>
+<button style="background:none;border:1px solid #CDD2DA;border-radius:6px;padding:4px 10px;font-size:12px;color:#4A5160">Re-run</button>
+</div>
+</sc-for>
+<div style="font-size:12px;color:#5B6270;margin-top:12px">{{costLine}}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isResults}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:16px">
+<div style="flex:1 1 300px"><h1 style="margin:0 0 4px;font-size:24px">Results</h1><div style="color:#5B6270;font-size:14px">{{countLine}}</div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{marketTabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+<span style="width:8px"></span>
+<sc-for list="{{signalTabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+<button style="background:#FFFFFF;border:1px solid #CDD2DA;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;min-height:40px">Export CSV</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:999 1 640px;min-width:0;overflow-x:auto;background:#FFFFFF;border:1px solid #E2E5EA;border-radius:10px">
+<table style="border-collapse:collapse;width:100%;min-width:1280px">
+<thead><tr><th>Company</th><th>Market</th><th>Company size</th><th>Funding</th><th>Hiring</th><th>Founder</th><th>Title</th><th>Email format</th><th>Founder email</th><th>ICP</th><th>Status</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<tr class="row" onClick="{{r.open}}" style="{{r.rowStyle}}">
+<td><b style="font-weight:600">{{r.company}}</b><div style="font-size:12px;color:#5B6270">{{r.domain}}</div></td>
+<td>{{r.market}}</td>
+<td>{{r.size}}<div style="font-size:12px;color:#5B6270">{{r.sizeConf}}</div></td>
+<td>{{r.funding}}<sc-if value="{{r.hasFunding}}" hint-placeholder-val="{{ true }}"><div><a href="#">Article</a></div></sc-if></td>
+<td>{{r.hiring}}<sc-if value="{{r.hasHiring}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:10px"><a href="#">Job post</a><a href="#">Careers page</a></div></sc-if></td>
+<td>{{r.founder}}</td>
+<td>{{r.title}}</td>
+<td><code style="font-size:12px;background:#F1F3F6;padding:2px 6px;border-radius:4px">first_name@domain</code></td>
+<td>{{r.email}}<div style="font-size:12px;color:{{r.mxColor}}">{{r.mx}}</div></td>
+<td style="font-weight:600">{{r.icp}}</td>
+<td><span style="{{r.badge}}">{{r.status}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<aside style="flex:1 1 340px;max-width:420px;background:#FFFFFF;border:1px solid #E2E5EA;border-radius:10px;padding:20px;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+<div><div style="font-weight:700;font-size:18px">{{sel.founder}}</div><div style="color:#5B6270;font-size:13px">{{sel.title}}, {{sel.company}}</div></div>
+<button onClick="{{close}}" aria-label="Close" style="background:none;border:0;font-size:20px;color:#5B6270;min-width:36px;min-height:36px">×</button>
+</div>
+<div style="margin:14px 0;padding:12px;background:#F6F7F9;border-radius:8px;font-size:13px;line-height:1.5">
+<div><b style="font-weight:600">Evidence:</b> “{{sel.evidence}}”</div>
+<div style="margin-top:4px"><a href="#">Source: {{sel.domain}}/about</a></div>
+</div>
+<div style="display:flex;gap:6px;margin-bottom:10px">
+<button onClick="{{pickA}}" style="{{tabA}}">Funding angle</button>
+<button onClick="{{pickB}}" style="{{tabB}}">Hiring angle</button>
+</div>
+<div style="font-size:12px;color:#5B6270">To: {{sel.email}}</div>
+<div style="font-weight:600;font-size:14px;margin:6px 0">{{draftSubject}}</div>
+<div style="font-size:13px;line-height:1.55;white-space:pre-line;border:1px solid #E2E5EA;border-radius:8px;padding:12px">{{draftBody}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+<button onClick="{{approve}}" style="background:#3A4FD6;color:#FFFFFF;border:0;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;min-height:44px">Approve</button>
+<button style="background:#FFFFFF;border:1px solid #CDD2DA;border-radius:8px;padding:10px 16px;font-size:13px;min-height:44px">Edit</button>
+<button onClick="{{redraft}}" style="background:#FFFFFF;border:1px solid #CDD2DA;border-radius:8px;padding:10px 16px;font-size:13px;min-height:44px">Redraft</button>
+<button onClick="{{skip}}" style="background:#FFFFFF;border:1px solid #CDD2DA;border-radius:8px;padding:10px 16px;font-size:13px;min-height:44px">Skip</button>
+<button onClick="{{dnc}}" style="background:#FFFFFF;border:1px solid #E7B4A8;color:#A33A20;border-radius:8px;padding:10px 16px;font-size:13px;min-height:44px">Do not contact</button>
+</div>
+</aside>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isOffer}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin:0 0 4px;font-size:24px">Your offer</h1>
+<p style="margin:0 0 20px;color:#5B6270;font-size:14px">Saved to <code>offer.md</code>. Every new draft uses the latest version.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:999 1 520px;min-width:0">
+<label for="offer" style="display:block;font-weight:600;font-size:13px;margin-bottom:8px">offer.md</label>
+<textarea id="offer" value="{{offer}}" onChange="{{onOffer}}" style="width:100%;box-sizing:border-box;min-height:420px;border:1px solid #CDD2DA;border-radius:10px;padding:16px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.6;background:#FFFFFF"></textarea>
+<div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+<button onClick="{{save}}" style="background:#3A4FD6;color:#FFFFFF;border:0;border-radius:8px;padding:10px 20px;font-weight:600;font-size:14px;min-height:44px">Save</button>
+<button onClick="{{redraftAll}}" style="background:#FFFFFF;border:1px solid #CDD2DA;border-radius:8px;padding:10px 20px;font-size:14px;min-height:44px">Save and redraft open rows</button>
+<span style="font-size:13px;color:#2E7D4F">{{savedNote}}</span>
+</div>
+</div>
+<div style="flex:1 1 260px;max-width:320px;background:#FFFFFF;border:1px solid #E2E5EA;border-radius:10px;padding:16px">
+<div style="font-weight:600;font-size:13px;margin-bottom:10px">Saved versions</div>
+<sc-for list="{{versions}}" as="v" hint-placeholder-count="3">
+<div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid #F0F1F4"><span>{{v.at}}</span><a href="#">Restore</a></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+const DATA = [
+  {id:1, company:'Ledgerloop', domain:'ledgerloop.example', market:'Singapore', size:'11–50', sizeConf:'from team page', funding:'Seed, USD 3M, Mar 2026', hiring:'Senior PM', founder:'Maya Tan', first:'maya', title:'Co-founder & CEO', icp:86, mxOk:true, evidence:'Ledgerloop was founded in 2024 by Maya Tan and Arjun Rao.', product:'B2B payments reconciliation'},
+  {id:2, company:'Ledgerloop', domain:'ledgerloop.example', market:'Singapore', size:'11–50', sizeConf:'from team page', funding:'Seed, USD 3M, Mar 2026', hiring:'Senior PM', founder:'Arjun Rao', first:'arjun', title:'Co-founder & CTO', icp:86, mxOk:true, evidence:'Ledgerloop was founded in 2024 by Maya Tan and Arjun Rao.', product:'B2B payments reconciliation'},
+  {id:3, company:'Dunebase', domain:'dunebase.example', market:'UAE', size:'51–200', sizeConf:'from press', funding:'Series A, USD 14M, Jul 2026', hiring:'Head of Product', founder:'Omar Haddad', first:'omar', title:'Founder & CEO', icp:91, mxOk:true, evidence:'Founder and CEO Omar Haddad said the round will fund regional expansion.', product:'logistics software for SMEs'},
+  {id:4, company:'Kinfolk Health', domain:'kinfolkhealth.example', market:'Singapore', size:'11–50', sizeConf:'estimated', funding:'', hiring:'Product Manager, Growth', founder:'Wei Ling Goh', first:'weiling', title:'Co-founder', icp:74, mxOk:true, evidence:'Our co-founders, Wei Ling Goh and Daniel Ng, started Kinfolk in 2023.', product:'elder-care coordination'},
+  {id:5, company:'Sandline AI', domain:'sandline.example', market:'UAE', size:'1–10', sizeConf:'from team page', funding:'Pre-seed, USD 1.2M, Oct 2026', hiring:'', founder:'Leila Mansour', first:'leila', title:'Founder', icp:68, mxOk:false, evidence:'Sandline AI, founded by Leila Mansour, announced its pre-seed round.', product:'Arabic document AI'},
+  {id:6, company:'Orbit Freight', domain:'orbitfreight.example', market:'UAE', size:'51–200', sizeConf:'from job volume', funding:'Series B, USD 30M, Jan 2026', hiring:'Principal PM, Platform', founder:'Rahul Menon', first:'rahul', title:'Co-founder & CEO', icp:80, mxOk:true, evidence:'Co-founders Rahul Menon and Sara Al Habtoor started Orbit in 2021.', product:'cross-border freight booking'},
+  {id:7, company:'Paddy Labs', domain:'paddylabs.example', market:'Singapore', size:'1–10', sizeConf:'estimated', funding:'Seed, USD 2M, May 2026', hiring:'', founder:'Hui Min Lee', first:'huimin', title:'Founder & CEO', icp:63, mxOk:true, evidence:'Paddy Labs founder Hui Min Lee previously led data at a regional bank.', product:'agri-supply analytics'},
+  {id:8, company:'Tessel', domain:'tessel.example', market:'Singapore', size:'51–200', sizeConf:'from press', funding:'Series A, USD 9M, Aug 2026', hiring:'Product Manager, Payments', founder:'Ken Ong', first:'ken', title:'Co-founder & COO', icp:88, mxOk:true, evidence:'Tessel was co-founded by Ken Ong and Priya Shah.', product:'merchant lending'}
+];
+const OFFER = '# My offer\n\n## Who I help\nSeed to Series B startups in Singapore and Dubai building their product function.\n\n## What I do\n- Fractional product leadership while you hire\n- PM hiring: role scoping, interview loops, onboarding\n- Discovery and roadmap resets after a raise\n\n## Proof\n- [YOUR CASE STUDY 1]\n- [YOUR CASE STUDY 2]\n\n## Tone rules\n- Under 120 words, one clear ask (a 20-minute call)\n- Mention one real, cited fact about the company\n- No buzzwords, no flattery';
+const BTN = 'border-radius:8px;padding:8px 14px;font-size:13px;min-height:40px;';
+const ON = BTN + 'background:#1B1F27;color:#FFFFFF;border:1px solid #1B1F27;';
+const OFF = BTN + 'background:#FFFFFF;color:#1B1F27;border:1px solid #CDD2DA;';
+const NAV = 'text-align:left;border:0;border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;';
+const BADGE = {Drafted:'#EEF0FF;color:#3A4FD6', Approved:'#E5F4EA;color:#22653F', Skipped:'#F1F3F6;color:#4A5160', 'Do not contact':'#FBEAE5;color:#A33A20'};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view:'results', market:'All', signal:'All', sel:null, variant:'A', status:{}, offer:OFFER, saved:'', ran:true, sg:true, ae:true, fund:true, hire:true, versions:['7 Dec 2026, 19:20','2 Dec 2026, 10:05','28 Nov 2026, 16:40'] }; }
+  set(k, v) { this.setState({ [k]: v }); }
+  renderVals() {
+    const st = this.state;
+    const statusOf = (r) => st.status[r.id] || 'Drafted';
+    const setStatus = (s) => { if (st.sel) this.setState({ status: { ...st.status, [st.sel]: s } }); };
+    const filtered = DATA.filter((r) => (st.market === 'All' || r.market === st.market) && (st.signal === 'All' || (st.signal === 'Funding' ? r.funding : r.hiring)));
+    const rows = filtered.map((r) => {
+      const s = statusOf(r);
+      return { ...r, email: r.first + '@' + r.domain, mx: r.mxOk ? 'MX ok' : 'No MX record', mxColor: r.mxOk ? '#2E7D4F' : '#A33A20',
+        funding: r.funding || '—', hiring: r.hiring || '—', hasFunding: !!r.funding, hasHiring: !!r.hiring, status: s,
+        badge: 'display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + BADGE[s],
+        rowStyle: 'cursor:pointer;' + (st.sel === r.id ? 'background:#EEF0FF' : ''), open: () => this.setState({ sel: r.id, variant: 'A' }) };
+    });
+    const sel = DATA.find((r) => r.id === st.sel);
+    const firstName = sel ? sel.founder.split(' ')[0] : '';
+    const selV = sel ? { ...sel, email: sel.first + '@' + sel.domain } : {};
+    const subjectA = sel ? 'Congrats on the ' + (sel.funding ? sel.funding.split(',')[0] : 'momentum') + ', ' + firstName : '';
+    const subjectB = sel ? 'Your ' + (sel.hiring || 'product') + ' search at ' + sel.company : '';
+    const bodyA = sel ? 'Hi ' + firstName + ',\n\nSaw that ' + sel.company + ' closed its ' + (sel.funding || 'latest round') + '. After a raise, the product roadmap usually has to grow faster than the team.\n\nI help seed to Series B startups in Singapore and Dubai with fractional product leadership and PM hiring. [YOUR CASE STUDY 1].\n\nWorth a 20-minute call next week?\n\nSiddhant\n\nNot relevant? Reply "no" and I won\'t follow up.' : '';
+    const bodyB = sel ? 'Hi ' + firstName + ',\n\nNoticed ' + sel.company + ' is hiring a ' + (sel.hiring || 'product lead') + '. While that search runs, I can cover the role on a fractional basis and help scope and interview for it, so ' + sel.product + ' keeps shipping.\n\n[YOUR CASE STUDY 2].\n\nOpen to a 20-minute call?\n\nSiddhant\n\nNot relevant? Reply "no" and I won\'t follow up.' : '';
+    const tabs = (list, key) => list.map((l) => ({ label: l, style: st[key] === l ? ON : OFF, pick: () => this.setState({ [key]: l }) }));
+    const done = st.ran;
+    const stages = [
+      ['Discover', 'funding news and job boards', '14 companies'], ['Enrich', 'size, stage, ICP score', '14 sized'], ['Find founders', 'cited from website and press', '11 founders'],
+      ['Find emails', 'first_name@domain + MX check', '10 emails, 1 no MX'], ['Draft emails', 'two angles per founder', '20 drafts'], ['Review', 'approve, skip, export', '8 waiting']
+    ].map((s) => ({ name: s[0], desc: s[1], result: done ? s[2] : 'Not run', dot: 'width:10px;height:10px;border-radius:50%;flex:none;background:' + (done ? '#2E9E5B' : '#CDD2DA') }));
+    return {
+      isRun: st.view === 'run', isResults: st.view === 'results', isOffer: st.view === 'offer',
+      navRun: NAV + (st.view === 'run' ? 'background:#1F2937;color:#FFFFFF;font-weight:600' : 'background:transparent;color:#D1D5DB'),
+      navResults: NAV + (st.view === 'results' ? 'background:#1F2937;color:#FFFFFF;font-weight:600' : 'background:transparent;color:#D1D5DB'),
+      navOffer: NAV + (st.view === 'offer' ? 'background:#1F2937;color:#FFFFFF;font-weight:600' : 'background:transparent;color:#D1D5DB'),
+      goRun: () => this.set('view', 'run'), goResults: () => this.set('view', 'results'), goOffer: () => this.set('view', 'offer'),
+      sg: st.sg, ae: st.ae, fund: st.fund, hire: st.hire,
+      toggleSg: () => this.set('sg', !st.sg), toggleAe: () => this.set('ae', !st.ae), toggleFund: () => this.set('fund', !st.fund), toggleHire: () => this.set('hire', !st.hire),
+      run: () => this.setState({ ran: true, view: 'results' }), runLabel: done ? 'Run again' : 'Run',
+      stages, costLine: done ? 'Last run: 7 Dec 2026, 19:12 · 6 min · OpenAI cost USD 1.84' : 'No runs yet',
+      countLine: rows.length + ' founders at ' + new Set(rows.map((r) => r.company)).size + ' companies · last run 7 Dec 2026, 19:12',
+      marketTabs: tabs(['All', 'Singapore', 'UAE'], 'market'), signalTabs: tabs(['All', 'Funding', 'Hiring'], 'signal'),
+      rows, hasSel: !!sel, sel: selV, close: () => this.set('sel', null),
+      tabA: st.variant === 'A' ? ON : OFF, tabB: st.variant === 'B' ? ON : OFF,
+      pickA: () => this.set('variant', 'A'), pickB: () => this.set('variant', 'B'),
+      draftSubject: st.variant === 'A' ? subjectA : subjectB, draftBody: st.variant === 'A' ? bodyA : bodyB,
+      approve: () => setStatus('Approved'), skip: () => setStatus('Skipped'), dnc: () => setStatus('Do not contact'), redraft: () => setStatus('Drafted'),
+      offer: st.offer, onOffer: (e) => this.setState({ offer: e.target.value, saved: '' }),
+      save: () => this.setState({ saved: 'Saved', versions: ['7 Dec 2026, 19:34', ...st.versions] }),
+      redraftAll: () => this.setState({ saved: 'Saved. Open drafts regenerated.', versions: ['7 Dec 2026, 19:34', ...st.versions] }),
+      savedNote: st.saved, versions: st.versions.map((v) => ({ at: v }))
+    };
+  }
+}
+</script>
+</body>
+</html>

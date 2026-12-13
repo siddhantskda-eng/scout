@@ -1,0 +1,95 @@
+# Scout configuration. Copy to config.yaml and edit.
+# Any value can be overridden with a SCOUT_-prefixed env var, e.g. SCOUT_LIMITS__CONCURRENCY=4.
+
+markets:
+  SG: {locations: [Singapore]}
+  AE: {locations: [Dubai, Abu Dhabi, United Arab Emirates]}
+
+signals: {funding: true, hiring: true, lookback_months: 12}
+
+stages: [pre-seed, seed, series-a, series-b]
+
+hiring:
+  # Matched as whole words, case-insensitive ("pm" matches "Senior PM", not "development").
+  # "product manager" also covers senior, lead, group and principal product manager.
+  include: [product manager, head of product, product director, product lead, product owner,
+            vp product, pm]
+  exclude: [marketing, project, intern, product design]
+  # Companies' own Greenhouse/Lever/Ashby/Workable boards (job_board table): off. The boards
+  # stay recorded (enrich still notes board links on company sites); set true to read them.
+  read_job_boards: false
+  # Cross-company job search: where hiring companies come from.
+  # Checked 7-8 Dec 2026: robots.txt allows both. MyCareersFuture is Singapore only;
+  # Workable search covers Singapore and the UAE. Remove a source to switch it off.
+  search_sources: [mycareersfuture, workable]
+  search_queries: [product manager, head of product, product director, product lead,
+                   product owner, vp product]
+  # Postings by these employers are recruiters, not the hiring company: skipped.
+  agency_keywords: [recruitment, recruiting, recruiters, staffing, manpower, personnel,
+                    headhunting, executive search, talent solutions, employment agency,
+                    persol, randstad, adecco, michael page, hays, robert walters,
+                    kelly services, manpowergroup, experts plus]
+
+news:
+  # Startup media RSS checked 7 Dec 2026: Wamda (MENA) and e27 (Southeast Asia) allow us.
+  # Tech in Asia and MENAbytes block bots (403); DealStreetAsia's robots.txt disallows us.
+  feeds: [https://www.wamda.com/feed, https://e27.co/feed/]
+  # Google News RSS search queries, e.g. '"raises" seed Singapore'. Off by default:
+  # news.google.com/robots.txt disallows /rss/ for generic crawlers (checked 7 Dec 2026).
+  google_news_queries: []
+
+# Approximate USD conversion for funding amounts (AED and SAR are pegged; others drift).
+# Update when they matter; an unknown currency leaves the USD amount blank.
+fx_to_usd: {USD: 1.0, AED: 0.2723, SAR: 0.2667, SGD: 0.75, EUR: 1.08, GBP: 1.27, INR: 0.012,
+            MYR: 0.22, IDR: 0.000063, PHP: 0.017, THB: 0.028, VND: 0.00004, HKD: 0.128,
+            AUD: 0.66, EGP: 0.02, QAR: 0.2747, KWD: 3.25, BHD: 2.65, OMR: 2.6}
+
+icp_weights: {stage: 0.3, size: 0.2, recency: 0.2, pm_roles: 0.2, sector: 0.1}
+# Sector keywords looked for on the company website (whole words). Empty = sector is neutral.
+icp_sectors: []   # e.g. [fintech, payments, logistics, healthtech]
+
+# OpenAI models, confirmed 7 Dec 2026 against developers.openai.com/api/docs/models.
+#   small:    high-volume extraction and checks (funding news, PM titles, size, fact-check)
+#   balanced: founder agent and drafting
+models: {small: gpt-6-luna, balanced: gpt-6.2-sol}
+# Standard-tier USD per 1M tokens, from developers.openai.com/api/docs/pricing (7 Dec 2026).
+# Prices change: check the pricing page and update. Cost tracking uses these numbers.
+prices_usd_per_1m_tokens:
+  gpt-6-luna:    {input: 0.10, cached_input: 0.01, output: 0.50}
+  gpt-6.2-sol:   {input: 2.00, cached_input: 0.10, output: 10.00}
+  gpt-6.1-terra: {input: 1.00, cached_input: 0.05, output: 5.00}
+  gpt-6.2-astra: {input: 8.00, cached_input: 0.40, output: 40.00}
+# Built-in tool fees, USD per 1,000 calls (confirmed 11 Dec 2026 on the same pricing page:
+# web search $10 / 1k calls; the page text it reads is billed as input tokens above).
+tool_prices_usd_per_1k_calls: {web_search: 10.00}
+
+# OpenAI web search (small model). Results are leads only: founder quotes must still come
+# from a page Scout fetches itself (robots.txt respected). Login-walled sites are blocked.
+#   founders:      the founder agent may search when the company's own pages name nobody
+#   find_websites: enrich's last fallback for a company with no website (cached 30 days)
+web_search:
+  founders: true
+  max_per_company: 2
+  find_websites: true
+  blocked_domains: [linkedin.com, facebook.com, instagram.com, x.com, twitter.com, tiktok.com,
+                    glassdoor.com]
+
+# Size (enrich): headcount stated on the website, else the team page, else the balanced
+# model's own knowledge (cached 90 days in data/cache/company_size.json), else funding stage.
+# The founder search runs only on companies known to be under 500 employees: it skips the
+# bands below (any confidence), companies of unknown size, and recruitment firms.
+# Founders already found at 500+ companies are hidden in Results, exports and drafts.
+# Bands: 1–10, 11–50, 51–200, 201–500, 500+.
+# max_tool_calls: the founder agent's tool calls per company, including the final submit.
+founders: {skip_size_bands: ["500+"], require_known_size: true, max_tool_calls: 8}
+
+limits: {max_usd_per_run: 5, concurrency: 8, per_host_rps: 1}
+
+# js_hosts: always render with Playwright. render_js_when_empty: also render any page whose
+# plain HTML has almost no text (built by JavaScript). Needs: uv run playwright install chromium
+fetch: {js_hosts: [], render_js_when_empty: true}
+
+sender: {name: Siddhant, contact: ""}   # contact: your email or site, used in drafts
+
+# Paths, relative to the folder you run scout from.
+data_dir: data

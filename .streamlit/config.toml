@@ -1,0 +1,28 @@
+# Scout UI theme (DESIGN.md colours). Streamlit reads this when started from the repo root.
+[theme]
+base = "light"
+primaryColor = "#3A4FD6"
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#EEF0F3"
+textColor = "#1B1F27"
+linkColor = "#3A4FD6"
+borderColor = "#E2E5EA"
+dataframeBorderColor = "#E2E5EA"
+dataframeHeaderBackgroundColor = "#F6F7F9"
+font = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+headingFont = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+baseFontSize = 14
+baseRadius = "10px"
+showSidebarBorder = false
+
+[theme.sidebar]
+backgroundColor = "#111827"
+secondaryBackgroundColor = "#1F2937"
+textColor = "#FFFFFF"
+borderColor = "#1F2937"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

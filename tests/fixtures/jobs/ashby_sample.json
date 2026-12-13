@@ -1,0 +1,4 @@
+{"apiVersion": "1", "jobs": [
+  {"id": "x1", "title": "Product Manager", "location": "Remote", "secondaryLocations": [{"location": "Abu Dhabi"}], "jobUrl": "https://jobs.ashbyhq.com/s/x1", "publishedAt": "2026-11-05T00:00:00Z", "isListed": true, "address": {"postalAddress": {"addressCountry": "United Arab Emirates"}}},
+  {"id": "x2", "title": "Hidden PM", "location": "Dubai", "jobUrl": "https://jobs.ashbyhq.com/s/x2", "isListed": false}
+]}

@@ -1,0 +1,6 @@
+{"jobs": [
+  {"id": 101, "title": "Senior Product Manager, Payments", "absolute_url": "https://boards.greenhouse.io/acmepay/jobs/101", "location": {"name": "Singapore"}, "first_published": "2026-11-01T09:00:00-05:00", "updated_at": "2026-11-02T09:00:00-05:00"},
+  {"id": 102, "title": "Product Marketing Manager", "absolute_url": "https://boards.greenhouse.io/acmepay/jobs/102", "location": {"name": "Singapore"}, "first_published": "2026-11-01T09:00:00-05:00"},
+  {"id": 103, "title": "Head of Product", "absolute_url": "https://boards.greenhouse.io/acmepay/jobs/103", "location": {"name": "London; Berlin"}, "first_published": "2026-10-01T09:00:00-05:00"},
+  {"id": 104, "title": "Backend Engineer", "absolute_url": "https://boards.greenhouse.io/acmepay/jobs/104", "location": {"name": "Singapore"}, "first_published": "2026-10-01T09:00:00-05:00"}
+], "meta": {"total": 4}}
