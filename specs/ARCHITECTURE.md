@@ -22,6 +22,15 @@ Status: frozen 7 Dec 2026, amended 9 Dec 2026 with owner-approved changes · Imp
   - Pages whose plain HTML has almost no text are rendered with Playwright (`fetch.render_js_when_empty`).
   - When enrich finds no website, web search is the last fallback (`web_search.find_websites`). A result is accepted only if the homepage title or the domain matches the company name, and answers are cached for 30 days.
   - Search fees go in `tool_prices_usd_per_1k_calls`: $10 per 1,000 searches, confirmed 11 Dec 2026. They count toward run cost and the budget.
+- 27 Dec 2026: funded companies only.
+  - Job search (MyCareersFuture, Workable) is switched off with `signals.hiring: false`. The code stays and can be switched back on. Discover, enrich, founders and drafts then work only on companies with a funding round. Drafts use only the funding angle.
+  - Companies found only through job listings stay in the database but are hidden from Results, drafts to review and export.
+  - New funding sources, checked 27 Dec 2026: robots.txt allows each one, and no terms forbidding automated reading were found. e27's terms forbid republishing its content elsewhere; Scout only reads it.
+    - WordPress site search over the whole lookback (`news.search_sites`): e27, TechNode Global, Fintech News Singapore, Fintech News Middle East and Vulcan Post.
+    - RSS feeds: Tech Collective and Digital News Asia.
+    - Business Times is left out: SPH Media's terms forbid any automated access.
+  - Full posts from site search that name no Singapore or UAE place are skipped before the model reads them. A 12-month live check found ~1,800 articles for the model on the first run (about $0.75 once, then cached).
+  - An unnamed round (no seed or Series label) counts as stage `undisclosed` when its stated amount is under `signals.undisclosed_round_max_usd` ($30M). Rounds with no amount, or named as late stage (pre-IPO, growth, Series C+), stay out.
 - Google News queries are off by default (robots.txt). Not used: Wikidata API and SPARQL, Wikipedia REST, search-engine results pages, LinkedIn, all disallowed by robots.txt.
 
 ## Overview
@@ -163,7 +172,7 @@ class Stage(Protocol):
 
 | Stage | Reads | Writes | Item key | LLM |
 | --- | --- | --- | --- | --- |
-| discover | config (markets, signals, lookback), `job_board`, connectors | `company`, `signal`, `job_posting`, `job_board` (status, company link) | `news:<feed>`, `search:<source>` or, with `hiring.read_job_boards`, `<ats>:<slug>` (one per board) | Small model: classify and extract funding news; ambiguous PM titles |
+| discover | config (markets, signals, lookback), `job_board`, connectors | `company`, `signal`, `job_posting`, `job_board` (status, company link) | `news:<feed>`, `wp:<site>`, `search:<source>` (only while `signals.hiring` is true) or, with `hiring.read_job_boards`, `<ats>:<slug>` (one per board) | Small model: classify and extract funding news; ambiguous PM titles |
 | enrich | `company`, `job_board` | `company` (domain, careers_url, size band, ICP score), `job_board` (boards linked from the site), `page_cache` | company id | Small model when website size evidence conflicts; balanced model for size when the website has none (cached) |
 | founders | `company`, cached pages, news | `person` (with evidence) | company id; only companies known to be under 500, not recruiters, without founders | Balanced model agent |
 | emails | `person`, `company.domain` | `email_address` | person id; skips companies in `founders.skip_size_bands` | None |
@@ -252,6 +261,12 @@ Careers page: taken from the board's public page (`boards.greenhouse.io/{slug}`,
 
 **News (funding signal).** `feedparser` reads the RSS feeds in `config.news.feeds` (Wamda, e27) and, if configured, Google News RSS search queries. `news.google_news_queries` is empty by default because news.google.com's robots.txt disallows `/rss/`. `trafilatura` extracts article text; paywalled pages fall back to the RSS summary. The small model returns a `FundingEvent`. Rounds outside pre-seed to Series B or outside the lookback are dropped.
 
+Since 27 Dec 2026:
+- **Site search:** `connectors/news/wordpress.py` searches each site in `news.search_sites` with `/wp-json/wp/v2/posts?search=<q>&after=<lookback start>`, for every query in `news.search_queries`. It reads 100 posts per page, at most 10 pages per query. Discover item key: `wp:<site>`.
+- **No refetch:** posts carry their full content (`NewsItem.html`), so the article is not fetched again.
+- **Market filter:** a full post that names no place in the selected markets is skipped before the model (count `outside_markets`).
+- **Undisclosed rounds:** an unnamed round (`other` or no round) whose stated amount converts to under `signals.undisclosed_round_max_usd` ($30M) is kept as stage `undisclosed` (count `undisclosed_rounds`). For scoring it counts as an early round (0.6), and drafts call it "funding".
+
 **ACRA (Singapore registry, P1).** The monthly ACRA datasets on data.gov.sg are downloaded once a month into `data/cache/acra/` and matched by normalized company name to fill `acra_uen`, incorporation date and status. They hold no officer names, so they never feed founders.
 
 **Website fetcher.** One `fetcher.get(url)` used by enrich and the founder agent:
@@ -275,7 +290,7 @@ Entity resolution: the company's domain is the key, then the Singapore UEN. Name
 
 When the stated figure and the team count conflict, the small model reconciles them. Open-role counts are not used. Each run overwrites the size, so stale sizes are cleared.
 
-**Not used (robots.txt or access):** LinkedIn (`Disallow: /`), Google, Bing and Brave `/search`, Wikidata `api.php` and `query.wikidata.org/sparql`, Wikipedia `rest.php`, Google News RSS. DuckDuckGo's HTML endpoint returns a bot check.
+**Not used (robots.txt, access or terms):** Business Times / SPH Media (terms forbid automated access), Arabian Business, MAGNiTT and Tech in Asia (403), LinkedIn (`Disallow: /`), Google, Bing and Brave `/search`, Wikidata `api.php` and `query.wikidata.org/sparql`, Wikipedia `rest.php`, Google News RSS. DuckDuckGo's HTML endpoint returns a bot check.
 
 ## LLM layer
 
@@ -368,7 +383,7 @@ Guards after the loop: each `evidence_quote` must appear verbatim (after whitesp
 markets:
   SG: {locations: [Singapore]}
   AE: {locations: [Dubai, Abu Dhabi, United Arab Emirates]}
-signals: {funding: true, hiring: true, lookback_months: 12}
+signals: {funding: true, hiring: false, lookback_months: 12, undisclosed_round_max_usd: 30000000}   # hiring off since 27 Dec 2026
 stages: [pre-seed, seed, series-a, series-b]
 hiring:
   include: [product manager, head of product, product director, product lead, product owner, vp product, pm]
@@ -378,8 +393,10 @@ hiring:
   search_queries: [product manager, head of product, product director, product lead, product owner, vp product]
   agency_keywords: [recruitment, staffing, manpower, executive search, ...]
 news:
-  feeds: [https://www.wamda.com/feed, https://e27.co/feed/]
+  feeds: [https://www.wamda.com/feed, https://e27.co/feed/, https://www.techcollectivesea.com/feed/, https://www.digitalnewsasia.com/rss.xml]
   google_news_queries: []   # robots.txt disallows Google News RSS
+  search_sites: [e27.co, technode.global, fintechnews.sg, fintechnews.ae, vulcanpost.com]
+  search_queries: [raises, funding, seed round, series a, series b]
 founders: {skip_size_bands: ["500+"], require_known_size: true, max_tool_calls: 8}
 web_search: {founders: true, max_per_company: 2, find_websites: true, blocked_domains: [linkedin.com, facebook.com, instagram.com, x.com, twitter.com, tiktok.com, glassdoor.com]}
 tool_prices_usd_per_1k_calls: {web_search: 10.00}   # confirmed 11 Dec 2026

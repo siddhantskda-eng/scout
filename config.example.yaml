@@ -5,7 +5,12 @@ markets:
   SG: {locations: [Singapore]}
   AE: {locations: [Dubai, Abu Dhabi, United Arab Emirates]}
 
-signals: {funding: true, hiring: true, lookback_months: 12}
+# Only funded companies are researched (27 Dec 2026): hiring (job search on MyCareersFuture
+# and Workable) is off; set it true to bring job listings back as a source of companies.
+# undisclosed_round_max_usd: a round the article does not name (no seed / Series label)
+# still counts as early stage when its stated amount is below this; no amount = left out.
+signals: {funding: true, hiring: false, lookback_months: 12,
+          undisclosed_round_max_usd: 30000000}
 
 stages: [pre-seed, seed, series-a, series-b]
 
@@ -33,7 +38,16 @@ hiring:
 news:
   # Startup media RSS checked 7 Dec 2026: Wamda (MENA) and e27 (Southeast Asia) allow us.
   # Tech in Asia and MENAbytes block bots (403); DealStreetAsia's robots.txt disallows us.
-  feeds: [https://www.wamda.com/feed, https://e27.co/feed/]
+  # Checked 27 Dec 2026: robots.txt allows these; no terms forbidding automated reading
+  # found (e27's terms forbid republishing its content elsewhere; Scout only reads it).
+  # Business Times (SPH Media) is left out: its terms forbid any automated access.
+  feeds: [https://www.wamda.com/feed, https://e27.co/feed/,
+          https://www.techcollectivesea.com/feed/, https://www.digitalnewsasia.com/rss.xml]
+  # WordPress site search: reaches back over the whole lookback (feeds hold only weeks).
+  # Full articles come with the search, and those naming no Singapore/UAE place are
+  # skipped before the model reads them.
+  search_sites: [e27.co, technode.global, fintechnews.sg, fintechnews.ae, vulcanpost.com]
+  search_queries: [raises, funding, seed round, series a, series b]
   # Google News RSS search queries, e.g. '"raises" seed Singapore'. Off by default:
   # news.google.com/robots.txt disallows /rss/ for generic crawlers (checked 7 Dec 2026).
   google_news_queries: []

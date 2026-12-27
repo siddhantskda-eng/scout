@@ -38,12 +38,18 @@ with c2, st.container(border=True, key="card_signals"):
     st.markdown("**Signals**")
     funding = st.checkbox(
         "Raised funds", value="funding" in last_params.get("signals", ["funding"]),
-        help="Funding rounds from startup news RSS feeds (" + ", ".join(settings.news.feeds)
+        help="Funding rounds from startup news: RSS feeds and site searches ("
+             + ", ".join([*settings.news.feeds, *settings.news.search_sites])
              + "), read by the small model",
     )
-    hiring = st.checkbox(
-        "Hiring PM roles", value="hiring" in last_params.get("signals", ["hiring"])
-    )
+    if settings.signals.hiring:
+        hiring = st.checkbox(
+            "Hiring PM roles", value="hiring" in last_params.get("signals", ["hiring"])
+        )
+    else:
+        hiring = False
+        st.caption("Job search is off (signals.hiring: false in config): only funded "
+                   "companies are researched.")
 with c3, st.container(border=True, key="card_lookback"):
     st.markdown("**Funded within**")
     options = {"12 months": 12, "6 months": 6, "3 months": 3}
@@ -204,7 +210,8 @@ def stages_card() -> None:
             name.markdown(f"**{info.label}** <span class='scout-muted'>{desc}</span>",
                           unsafe_allow_html=True)
             if not info.pipeline:
-                waiting = len(repo.open_person_ids(engine))
+                waiting = len(repo.open_person_ids(
+                    engine, funding_only=not settings.signals.hiring))
                 result.markdown(f"{waiting} waiting" if waiting else "nothing waiting")
             elif p and p.status == "running":
                 result.progress(p.done / p.total if p.total else 0.0,

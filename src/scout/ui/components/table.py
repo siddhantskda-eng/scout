@@ -55,7 +55,8 @@ def fmt_funding(row: pd.Series) -> str:
     if _blank(row.get("funding_round")) and _blank(row.get("funding_url")):
         return "—"
     labels = {"pre-seed": "Pre-seed", "seed": "Seed", "series-a": "Series A",
-              "series-b": "Series B", "series-c": "Series C", "other": "Round"}
+              "series-b": "Series B", "series-c": "Series C", "other": "Round",
+              "undisclosed": "Undisclosed round"}
     rnd = row.get("funding_round")
     parts = [labels.get(str(rnd), str(rnd)) if not _blank(rnd) else "Round"]
     for p in (fmt_amount(row.get("funding_amount_usd")), fmt_month(row.get("funding_date"))):

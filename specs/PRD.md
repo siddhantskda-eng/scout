@@ -23,6 +23,15 @@ Status: frozen 7 Dec 2026, amended 9 Dec 2026 with owner-approved changes · Own
   - Pages whose plain HTML has almost no text are rendered with Playwright (`fetch.render_js_when_empty`).
   - When enrich finds no website, web search is the last fallback (`web_search.find_websites`). A result is accepted only if the homepage title or the domain matches the company name, and answers are cached for 30 days.
   - Search fees go in `tool_prices_usd_per_1k_calls`: $10 per 1,000 searches, confirmed 11 Dec 2026. They count toward run cost and the budget.
+- 27 Dec 2026: funded companies only.
+  - Job search (MyCareersFuture, Workable) is switched off with `signals.hiring: false`. The code stays and can be switched back on. Discover, enrich, founders and drafts then work only on companies with a funding round. Drafts use only the funding angle.
+  - Companies found only through job listings stay in the database but are hidden from Results, drafts to review and export.
+  - New funding sources, checked 27 Dec 2026: robots.txt allows each one, and no terms forbidding automated reading were found. e27's terms forbid republishing its content elsewhere; Scout only reads it.
+    - WordPress site search over the whole lookback (`news.search_sites`): e27, TechNode Global, Fintech News Singapore, Fintech News Middle East and Vulcan Post.
+    - RSS feeds: Tech Collective and Digital News Asia.
+    - Business Times is left out: SPH Media's terms forbid any automated access.
+  - Full posts from site search that name no Singapore or UAE place are skipped before the model reads them. A 12-month live check found ~1,800 articles for the model on the first run (about $0.75 once, then cached).
+  - An unnamed round (no seed or Series label) counts as stage `undisclosed` when its stated amount is under `signals.undisclosed_round_max_usd` ($30M). Rounds with no amount, or named as late stage (pre-IPO, growth, Series C+), stay out.
 
 ## Overview
 
@@ -89,8 +98,8 @@ Priority: **P0** = MVP, **P1** = v1.0 public release, **P2** = later.
 
 ### 1. Discovery (find companies with a buying signal)
 
-- **P0** Funding signal (free sources only): ingest funding news from RSS and public pages (Singapore and UAE startup media whose robots.txt allows it, currently Wamda and e27). Google News queries are supported in config but off by default because its robots.txt disallows them. LLM extracts company, round, amount, date, investors, HQ city and the article URL into a typed record.
-- **P0** Hiring signal: cross-company job search (below). Reading public job-board APIs (Greenhouse, Lever, Ashby, Workable) for the boards in the database is supported but off by default since 10 Dec 2026 (`hiring.read_job_boards`). Match titles on configurable keywords ("Product Manager", "Head of Product", "Product Director", "PM"; excluding "Product Design") and location (Singapore, Dubai, Abu Dhabi, remote APAC/MENA).
+- **P0** Funding signal (free sources only): ingest funding news from RSS and public pages (Singapore and UAE startup media whose robots.txt allows it: Wamda, e27, Tech Collective and Digital News Asia feeds). Since 27 Dec 2026 also WordPress site search back over the whole lookback (e27, TechNode Global, Fintech News Singapore and Middle East, Vulcan Post), and this is the only source of companies. An unnamed round with a stated amount under $30M counts as early stage ("undisclosed"). Google News queries are supported in config but off by default because its robots.txt disallows them. LLM extracts company, round, amount, date, investors, HQ city and the article URL into a typed record.
+- **P0 (off since 27 Dec 2026, `signals.hiring: false`)** Hiring signal: cross-company job search (below). Reading public job-board APIs (Greenhouse, Lever, Ashby, Workable) for the boards in the database is supported but off by default since 10 Dec 2026 (`hiring.read_job_boards`). Match titles on configurable keywords ("Product Manager", "Head of Product", "Product Director", "PM"; excluding "Product Design") and location (Singapore, Dubai, Abu Dhabi, remote APAC/MENA).
 - **P0** Hiring page links: every hiring-signal record stores and shows (a) the direct URL of each matching job post and (b) the company's careers page URL. Links are checked on each run; dead links, or roles gone from the board or search results, mark the role as closed.
 - **P1 (built, boards not read by default)** Slug discovery: the list of boards grows automatically from board links on company websites (home and careers pages). It started from the boards earlier runs read. There is no seed file.
 - **P0 (built, was P1)** Cross-company job search, so companies hiring PMs are found whether or not they raised funds: MyCareersFuture (Singapore) and Workable's public job search (Singapore and UAE), queried with `hiring.search_queries`, each posting storing its job-post link. Recruitment-agency postings are skipped (employer name matches `hiring.agency_keywords`, the poster is flagged as an agency, or the MyCareersFuture employer's SSIC code starts with 78, employment activities). JSearch and Adzuna were dropped (they need keys and add little).
@@ -127,7 +136,7 @@ Priority: **P0** = MVP, **P1** = v1.0 public release, **P2** = later.
 - **P0** Inputs: company card, signal, founder, Siddhant's `offer.md` (services, case studies, tone rules), and a few-shot set of approved past emails.
 - **P0** `offer.md` stays updatable: edit it in the UI's Offer page (markdown editor with preview) or directly in the file. Each save keeps a dated copy, so past versions can be restored. Changes apply to the next drafts; a "Redraft" button regenerates selected rows with the new offer.
 - **P0** Output: subject + body (under 120 words) + the facts used, each linked to its source. A checker pass rejects any claim not backed by a source.
-- **P0** Two variants per prospect (funding angle and hiring angle); user picks or edits.
+- **P0** Two variants per prospect (funding angle and hiring angle); user picks or edits. While job search is off (27 Dec 2026), only the funding angle is written.
 - **P1** Learn from edits: store the diff between draft and final version and add the best ones to the few-shot set.
 - **P1** Optional follow-up draft, generated on request.
 
@@ -178,6 +187,7 @@ All data sources are free; the only paid service is the OpenAI API. Every connec
 | --- | --- | --- | --- | --- |
 | Funding signal | Wamda RSS (https://www.wamda.com/feed) and other startup-media RSS (e27, Tech in Asia, DealStreetAsia headlines) | Free | RSS / public pages | LLM extracts the round. Paywalled bodies are skipped |
 | Funding signal | Google News RSS search queries | Free | RSS | Off by default: robots.txt disallows it |
+| Funding signal (27 Dec 2026) | WordPress site search (`/wp-json/wp/v2/posts?search=`) on e27, TechNode Global, Fintech News Singapore and Middle East, Vulcan Post; RSS from Tech Collective and Digital News Asia | Free | JSON / RSS | Full articles come with the search; reaches back the whole lookback. Business Times left out (terms forbid automated access) |
 | Hiring signal (off by default) | Greenhouse, Lever, Ashby, Workable public job-board APIs | Free | JSON, no key | Read only when `hiring.read_job_boards` is true. Each posting returns its public job URL, stored as the hiring page link. Boards: the `job_board` table (earlier runs plus links found on company websites) |
 | Hiring signal | MyCareersFuture search API (SG) and employer profiles; Workable job search (SG, UAE) | Free | JSON, no key | Finds hiring companies with no known board; job URL stored; agencies filtered out |
 | Company size | Company website, else the balanced OpenAI model's own knowledge | Model calls only | Local cache, 90 days | Used only when the site states no headcount and has no team page |
@@ -246,7 +256,7 @@ The tool only researches and drafts; Siddhant sends approved emails manually, at
 | Risk | Mitigation |
 | --- | --- |
 | Some companies use other formats (first.last@), so first_name@domain bounces | Mark bounces manually in the review queue; optional mailbox check; collision flag |
-| Funding news coverage for seed rounds is patchy without paid databases | Lean on the hiring signal, multiple free feeds, and a manual "add company" command |
+| Funding news coverage for seed rounds is patchy without paid databases | Multiple free sources, including site search back 12 months (27 Dec 2026), unnamed rounds under $30M accepted, and a manual "add company" command. The hiring signal is off |
 | Job-post links expire | Re-check link status each run; mark closed roles |
 | LLM hallucinates founder names or facts | Evidence-required schema, fact-check pass, human review |
 | Source sites change markup or terms | Adapter tests with recorded fixtures |

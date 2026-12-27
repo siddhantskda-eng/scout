@@ -11,6 +11,7 @@ Status: frozen 7 Dec 2026, amended 9 Dec 2026 with owner-approved changes.
 - Status badge: one status per founder, by priority Exported > Approved > Drafted > Skipped. A founder has at most one approved draft.
 - Founder and Title: a named CEO stands in when no founder is named; their Title shows "<title> · founder not confirmed" and the detail panel says so (11 Dec 2026).
 - Run page (11 Dec 2026): the founders line adds "N web searches" and the enrich line adds "N websites found by web search".
+- 27 Dec 2026, funded companies only: the Run page hides the "Hiring PM roles" checkbox while `signals.hiring` is false and says job search is off. Results hides the Signal filter and shows only funded companies. The Funding column can read "Undisclosed round, $4M, Dec 2026".
 
 Source prototype: `design-reference/prototype.dc.html` (a clickable mock-up; its sample companies and people are fictional). Build the real UI in Streamlit per ARCHITECTURE.md; match this layout, copy and behaviour as closely as Streamlit allows.
 
@@ -28,7 +29,7 @@ Title "Run a search", subtitle "Pick what to look for, then press Run. Nothing r
 
 Three cards in a row:
 1. **Markets**: checkboxes "Singapore", "UAE (Dubai, Abu Dhabi)" (both on by default).
-2. **Signals**: checkboxes "Raised funds", "Hiring PM roles" (both on).
+2. **Signals**: checkboxes "Raised funds", "Hiring PM roles" (both on). Since 27 Dec 2026, with `signals.hiring: false`, only "Raised funds" is shown, with the note "Job search is off".
 3. **Funded within**: select with 12 months (default), 6 months, 3 months; helper text "Stages: pre-seed to Series B".
 
 Under the cards, a horizontal radio **Stop after**: "Run every stage" (default), "Stop after enrich", "Stop after emails". It applies to Run, Continue and Resume.

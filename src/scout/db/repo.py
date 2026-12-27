@@ -216,6 +216,9 @@ class ResultFilters:
     market: str | None = None  # "SG" | "AE" | None for all
     signal: str | None = None  # "funding" | "hiring" | None for all
     search: str = ""
+    # Only companies with a funding round: set when job search is off (signals.hiring:
+    # false), so companies found only through job listings stay hidden, not deleted.
+    funding_only: bool = False
 
 
 def results(engine: Engine, filters: ResultFilters | None = None) -> pd.DataFrame:
@@ -224,7 +227,7 @@ def results(engine: Engine, filters: ResultFilters | None = None) -> pd.DataFram
     if f.market:
         where.append("market = :market")
         params["market"] = f.market
-    if f.signal == "funding":
+    if f.signal == "funding" or f.funding_only:
         where.append("has_funding = 1")
     elif f.signal == "hiring":
         where.append("has_hiring = 1")
@@ -244,11 +247,12 @@ def results(engine: Engine, filters: ResultFilters | None = None) -> pd.DataFram
         return pd.read_sql_query(text(sql), conn, params=params)
 
 
-def results_summary(engine: Engine) -> tuple[int, int]:
-    """(founders, companies) currently in v_results."""
+def results_summary(engine: Engine, funding_only: bool = False) -> tuple[int, int]:
+    """(founders, companies) currently in v_results (only funded ones if funding_only)."""
+    where = " WHERE has_funding = 1" if funding_only else ""
     with engine.connect() as conn:
         row = conn.execute(
-            text("SELECT COUNT(person_id), COUNT(DISTINCT company_id) FROM v_results")
+            text("SELECT COUNT(person_id), COUNT(DISTINCT company_id) FROM v_results" + where)
         ).one()
     return int(row[0]), int(row[1])
 
@@ -341,13 +345,14 @@ def person_review_status(engine: Engine) -> dict[int, str]:
     return {int(r[0]): str(r[1]) for r in rows}
 
 
-def open_person_ids(engine: Engine) -> list[int]:
+def open_person_ids(engine: Engine, funding_only: bool = False) -> list[int]:
     """Founders shown in Results whose drafts are waiting for review (not approved,
     exported, skipped or do-not-contact; founders at 500+ companies are not shown)."""
+    extra = " AND has_funding = 1" if funding_only else ""
     with engine.connect() as conn:
         rows = conn.execute(text(
             "SELECT DISTINCT person_id FROM v_results "
-            "WHERE person_id IS NOT NULL AND draft_status = 'drafted'")).all()
+            "WHERE person_id IS NOT NULL AND draft_status = 'drafted'" + extra)).all()
     return sorted(int(r[0]) for r in rows)
 
 

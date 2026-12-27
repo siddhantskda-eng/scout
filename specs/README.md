@@ -10,6 +10,7 @@ Build the Scout startup outreach tool from these specs. They were frozen on 7 De
 - 10 Dec 2026: reading jobs from companies' own Greenhouse, Lever, Ashby and Workable boards is off by default (`hiring.read_job_boards`); hiring comes from MyCareersFuture and Workable search.
 - 11 Dec 2026: when no founder is named, the company's named CEO is accepted and labelled "founder not confirmed".
 - 11 Dec 2026: the founder search may use OpenAI's built-in web search (billed through the OpenAI key; not a separate data source) to find pages naming founders; quotes must still come from pages Scout fetches. Pages built by JavaScript are rendered with Playwright, and web search is the last fallback for a missing website.
+- 27 Dec 2026: only funded companies are researched. Job search is switched off (code kept, `signals.hiring: false`) and hiring-only companies are hidden. Funding news comes from more free sources, including WordPress site search back 12 months. Unnamed rounds under $30M count as early stage (`undisclosed`).
 - Runs can stop after enrich or emails, and be continued or resumed.
 - Google News RSS is off by default because robots.txt disallows it.
 - Rule from now on: any change to behaviour these specs describe is made in the specs in the same step, with a dated line under "Changes since freeze".

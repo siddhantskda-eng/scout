@@ -41,8 +41,9 @@ class NewsItem:
     title: str
     url: str
     published_at: str | None  # ISO date
-    text: str                 # RSS summary as plain text
-    source: str = ""          # feed URL or "google_news:<query>"
+    text: str                 # RSS summary (or, with html set, the full article) as text
+    source: str = ""          # feed URL, "google_news:<query>" or "wordpress:<site>"
+    html: str | None = None   # full article HTML when the source returns it (WordPress)
 
 
 class RobotsBlocked(Exception):

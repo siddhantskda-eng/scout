@@ -80,15 +80,20 @@ class Enrich:
     uses_llm = False  # the size reconciliation is optional and degrades to the rules
 
     def pending(self, ctx: StageContext) -> list[ItemKey]:
-        """Companies with a signal: an open PM role or a funding round."""
+        """Companies with an active signal: a funding round and, when job search is on
+        (config signals.hiring), an open PM role. Founders and drafts follow this list, so
+        with job search off only funded companies are researched."""
+        signals = ctx.settings.active_signals(ctx.params.signals)
         with Session(ctx.engine) as s:
             hiring = s.exec(
                 select(JobPosting.company_id).where(
                     JobPosting.is_pm == True,  # noqa: E712
                     col(JobPosting.closed_at).is_(None),
                 )
-            ).all()
-            funding = s.exec(select(Signal.company_id).where(Signal.type == "funding")).all()
+            ).all() if "hiring" in signals else []
+            funding = s.exec(
+                select(Signal.company_id).where(Signal.type == "funding")
+            ).all() if "funding" in signals else []
         markets = set(ctx.params.markets)
         ids = sorted(set(hiring) | set(funding))
         with Session(ctx.engine) as s:

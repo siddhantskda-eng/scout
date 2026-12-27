@@ -51,7 +51,8 @@ def _print_progress(run_id: int) -> None:
         )
         for key, err in p.errors:
             typer.echo(f"     ✗ {key}: {err}")
-    founders, companies = repo.results_summary(engine)
+    founders, companies = repo.results_summary(
+        engine, funding_only=not get_settings().signals.hiring)
     typer.echo(f"Results: {founders} founders at {companies} companies (see `scout ui`)")
 
 
@@ -67,7 +68,8 @@ def run(
     _boot()
     params = pipeline.RunParams(
         markets=[m.upper() for m in market] if market else ["SG", "AE"],
-        signals=[x.lower() for x in signal] if signal else ["funding", "hiring"],
+        signals=get_settings().active_signals(
+            [x.lower() for x in signal] if signal else ["funding", "hiring"]),
         lookback_months=lookback,
         stop_after=stop_after,
     )
@@ -137,7 +139,8 @@ def export(market: MarketOpt = None, signal: SignalOpt = None) -> None:
     markets = [m.upper() for m in market] if market else []
     signals = [x.lower() for x in signal] if signal else []
     filters = repo.ResultFilters(market=markets[0] if len(markets) == 1 else None,
-                                 signal=signals[0] if len(signals) == 1 else None)
+                                 signal=signals[0] if len(signals) == 1 else None,
+                                 funding_only=not get_settings().signals.hiring)
     res = write_csv(get_engine(), get_settings().data_dir, filters)
     if not res.count:
         typer.echo("No approved drafts to export. Approve drafts in the UI first.")

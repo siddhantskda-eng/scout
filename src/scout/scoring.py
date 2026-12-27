@@ -86,7 +86,8 @@ def size_from_stage(stage: str | None) -> SizeEvidence | None:
 
 # --- ICP score ------------------------------------------------------------
 
-STAGE_SCORE = {"pre-seed": 0.6, "seed": 0.9, "series-a": 1.0, "series-b": 0.8}
+STAGE_SCORE = {"pre-seed": 0.6, "seed": 0.9, "series-a": 1.0, "series-b": 0.8,
+               "undisclosed": 0.6}  # unnamed round under the configured amount
 SIZE_SCORE = {"1–10": 0.6, "11–50": 1.0, "51–200": 0.9, "201–500": 0.4, "500+": 0.0}
 UNKNOWN = 0.4
 
@@ -113,7 +114,7 @@ def icp_components(inp: ICPInputs, now: datetime | None = None) -> dict[str, flo
     now = now or datetime.now(UTC)
     if inp.stage is None:
         stage = UNKNOWN
-    elif inp.stage in inp.allowed_stages:
+    elif inp.stage in inp.allowed_stages or inp.stage == "undisclosed":
         stage = STAGE_SCORE.get(inp.stage, 0.7)
     else:
         stage = 0.0

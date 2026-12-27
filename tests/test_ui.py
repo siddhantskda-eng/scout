@@ -7,7 +7,7 @@ import streamlit as st
 from sqlmodel import Session
 from streamlit.testing.v1 import AppTest
 
-from scout.db.models import Company, JobPosting
+from scout.db.models import Company, JobPosting, Signal
 from scout.settings import get_settings
 
 APP = str(Path(__file__).parents[1] / "src" / "scout" / "ui" / "app.py")
@@ -33,7 +33,9 @@ def test_results_empty_state(ui_env) -> None:
     assert "No results yet" in at.info[0].value
 
 
-def test_results_shows_hiring_rows(ui_env) -> None:
+def test_results_shows_hiring_rows(ui_env, monkeypatch) -> None:
+    monkeypatch.setenv("SCOUT_SIGNALS__HIRING", "true")  # job search on
+    get_settings.cache_clear()
     from scout.db.session import migrate
 
     engine = migrate()
@@ -51,6 +53,30 @@ def test_results_shows_hiring_rows(ui_env) -> None:
     assert df["Company"].tolist() == ["Acme Pay"]
     assert df["Hiring"].tolist() == ["Product Manager"]
     assert df["Careers page"].tolist() == ["https://boards.greenhouse.io/acme"]
+
+
+def test_results_hide_hiring_only_companies_when_job_search_is_off(ui_env) -> None:
+    from scout.db.session import migrate
+
+    engine = migrate()
+    with Session(engine) as s:
+        hiring_only = Company(name="Acme Pay", market="SG")
+        funded = Company(name="Beta Labs", market="SG", stage="undisclosed")
+        s.add(hiring_only)
+        s.add(funded)
+        s.commit()
+        s.add(JobPosting(company_id=hiring_only.id, source="mycareersfuture", external_id="1",
+                         title="Product Manager", job_url="https://x/1", is_pm=True,
+                         location="Singapore"))
+        s.add(Signal(company_id=funded.id, type="funding", source_url="https://news.example/b",
+                     date="2026-12-01", round="undisclosed", amount_usd=4_000_000,
+                     summary="Undisclosed round, USD 4,000,000"))
+        s.commit()
+    at = AppTest.from_file(APP, default_timeout=30).run()  # example config: hiring off
+    assert not at.exception
+    df = at.dataframe[0].value
+    assert df["Company"].tolist() == ["Beta Labs"]
+    assert "Undisclosed round" in df["Funding"].tolist()[0]
 
 
 def test_run_and_offer_pages_load(ui_env) -> None:

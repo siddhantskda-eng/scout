@@ -30,6 +30,7 @@ def settings(tmp_path: Path) -> Settings:
     )
     settings.hiring.search_sources = []  # job-search tests switch sources on explicitly
     settings.fetch.render_js_when_empty = False  # no real browser in tests
+    settings.signals.hiring = True  # job-search tests; funding-only tests switch it off
     return settings
 
 

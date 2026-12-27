@@ -25,7 +25,8 @@ from scout.settings import MARKET_NAMES, SenderCfg
 OPT_OUT = 'Not relevant? Reply "no" and I won\'t follow up.'
 VARIANTS = ("funding", "hiring")
 ROUND_LABELS = {"pre-seed": "pre-seed", "seed": "seed", "series-a": "Series A",
-                "series-b": "Series B", "series-c": "Series C", "other": "funding"}
+                "series-b": "Series B", "series-c": "Series C", "other": "funding",
+                "undisclosed": "funding"}
 
 
 def greeting_name(full_name: str, first_name: str) -> str:

@@ -14,6 +14,9 @@ from scout.ui.components import detail_panel, table
 
 engine = state.engine()
 settings = state.settings()
+# Job search off (signals.hiring: false): only funded companies are shown; companies found
+# only through job listings stay in the database, hidden.
+FUNDING_ONLY = not settings.signals.hiring
 
 MARKETS = {"All": None, "Singapore": "SG", "UAE": "AE"}
 SIGNALS = {"All": None, "Funding": "funding", "Hiring": "hiring"}
@@ -37,7 +40,7 @@ def _fmt_ts(iso: str | None) -> str:
 left, right = st.columns([2, 3], vertical_alignment="bottom")
 with left:
     st.title("Results")
-    founders, companies = repo.results_summary(engine)
+    founders, companies = repo.results_summary(engine, funding_only=FUNDING_ONLY)
     last = repo.latest_run(engine)
     last_txt = f" · last run {_fmt_ts(last.started_at)}" if last else " · no runs yet"
     st.markdown(
@@ -47,14 +50,16 @@ with left:
 with right:
     c1, c2, c3 = st.columns([3, 3, 2], vertical_alignment="bottom")
     market = c1.segmented_control("Market", list(MARKETS), default="All", key="f_market")
-    signal = c2.segmented_control("Signal", list(SIGNALS), default="All", key="f_signal")
+    signal = (None if FUNDING_ONLY else
+              c2.segmented_control("Signal", list(SIGNALS), default="All", key="f_signal"))
     export_slot = c3.empty()
 
 search = st.text_input("Search", placeholder="Search company, role, founder or email",
                        label_visibility="collapsed", key="f_search")
 
 filters = repo.ResultFilters(
-    market=MARKETS.get(market or "All"), signal=SIGNALS.get(signal or "All"), search=search
+    market=MARKETS.get(market or "All"), signal=SIGNALS.get(signal or "All"), search=search,
+    funding_only=FUNDING_ONLY,
 )
 sig = (filters.market, filters.signal, filters.search)
 if ss.get("results_filter_sig") != sig:  # filters changed: row indexes no longer line up

@@ -1,4 +1,5 @@
 """Draft: two angles (funding, hiring) per founder with an address, each fact-checked.
+The hiring angle is written only while job search is on (config signals.hiring).
 
 Item key is "<person_id>:<offer_version_id>", so editing the offer makes new work and a
 re-run with the same offer does nothing. Founders who are approved, exported, skipped or on
@@ -84,7 +85,8 @@ class DraftStage:
             dc = load_context(s, person_id)
         if dc is None:
             return StageResult("skipped", error="founder no longer exists")
-        variants = [v for v in VARIANTS if dc.has(v)]
+        allowed = ctx.settings.active_signals(list(VARIANTS))  # no hiring angle when off
+        variants = [v for v in VARIANTS if dc.has(v) and v in allowed]
         if not variants:
             return StageResult("skipped", error="no funding round or open PM role to cite")
 

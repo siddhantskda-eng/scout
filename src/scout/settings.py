@@ -24,8 +24,13 @@ class MarketCfg(BaseModel):
 
 class SignalsCfg(BaseModel):
     funding: bool = True
+    # Job search (MyCareersFuture, Workable) as a source of companies. Off in
+    # config.example.yaml since 27 Dec 2026: only funded companies are researched.
     hiring: bool = True
     lookback_months: int = 12
+    # A round the article does not name (no seed / Series label) still counts as early stage
+    # when its stated amount is below this, in USD. Rounds with no amount stay out.
+    undisclosed_round_max_usd: float = 30_000_000
 
 
 class HiringCfg(BaseModel):
@@ -65,6 +70,10 @@ class HiringCfg(BaseModel):
 class NewsCfg(BaseModel):
     feeds: list[str] = Field(default_factory=list)
     google_news_queries: list[str] = Field(default_factory=list)
+    # WordPress sites searched back over the whole lookback (/wp-json/wp/v2/posts?search=).
+    search_sites: list[str] = Field(default_factory=list)
+    search_queries: list[str] = Field(
+        default_factory=lambda: ["raises", "funding", "seed round", "series a", "series b"])
 
 
 class ModelsCfg(BaseModel):
@@ -196,6 +205,10 @@ class Settings(BaseSettings):
     def ensure_dirs(self) -> None:
         for sub in ("", "offers", "cache", "exports", "logs"):
             (self.data_dir / sub).mkdir(parents=True, exist_ok=True)
+
+    def active_signals(self, requested: list[str]) -> list[str]:
+        """The requested signals that config allows (signals.funding / signals.hiring)."""
+        return [s for s in requested if getattr(self.signals, s, False) is True]
 
     def market_locations(self, markets: list[str] | None = None) -> dict[str, list[str]]:
         wanted = markets or list(self.markets)

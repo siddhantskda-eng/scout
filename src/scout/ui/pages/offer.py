@@ -50,7 +50,7 @@ with left:
         ss.offer_loaded_version = saved.version_id
         msg = "Saved"
         if save_redraft:
-            ids = repo.open_person_ids(engine)
+            ids = repo.open_person_ids(engine, funding_only=not settings.signals.hiring)
             if not ids:
                 msg = "Saved. No open rows to redraft."
             else:

@@ -128,16 +128,17 @@ class Discover:
         """Funding news feeds first (they create companies), then job search, then boards
         (only with `hiring.read_job_boards`)."""
         keys: list[ItemKey] = []
-        if "funding" in ctx.params.signals:
+        signals = ctx.settings.active_signals(ctx.params.signals)
+        if "funding" in signals:
             keys += list(news_sources(ctx))
-        if "hiring" in ctx.params.signals:
+        if "hiring" in signals:  # job search: off when config signals.hiring is false
             keys += search_keys(ctx)
             if ctx.settings.hiring.read_job_boards:
                 keys += board_keys(ctx)
         return keys
 
     async def process(self, item: ItemKey, ctx: StageContext) -> StageResult:
-        if item.startswith(("news:", "gnews:")):
+        if item.startswith(("news:", "gnews:", "wp:")):
             feed = news_sources(ctx).get(item)
             if feed is None:
                 return StageResult("skipped", error="feed no longer in config")
